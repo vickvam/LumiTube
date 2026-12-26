@@ -32,7 +32,12 @@ def launch():
     print(shell("am","start","-W","id.lumitube/.MainActivity"))
     tap(find("Pengaturan",8))
 def switch():
-    return next(n for n in tree() if n.get("class")=="android.widget.Switch")
+    nodes=tree()
+    title=next(n for n in nodes if n.get("text")=="Mode Ringan")
+    def center(n):
+        a,b,c,d=map(int,re.findall(r"\d+",n.get("bounds")))
+        return (b+d)//2
+    return min((n for n in nodes if n.get("checkable")=="true"),key=lambda n:abs(center(n)-center(title)))
 try:
     launch()
     find("Mode Ringan")
