@@ -33,3 +33,34 @@ jobs:
           name: android
           path: app/build/outputs/apk/
       - run: gradle lintDebug
+  emulator:
+    runs-on: ubuntu-latest
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [34, 35]
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: android
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          arch: x86_64
+          ram-size: 2048M
+          disable-animations: true
+          script: |
+            adb install debug/app-debug.apk
+            adb install androidTest/debug/app-debug-androidTest.apk
+            adb shell am instrument -w id.lumitube.test/androidx.test.runner.AndroidJUnitRunner | tee results
+            grep -E '^OK \([1-9]' results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-${{ matrix.api }}
+          path: results
