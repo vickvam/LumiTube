@@ -25,7 +25,7 @@ jobs:
           rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
           cargo test --manifest-path rust-core/Cargo.toml
           cargo clippy --manifest-path rust-core/Cargo.toml -- -D warnings
-          sdkmanager 'ndk;28.2.13676358'
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'ndk;28.2.13676358'
           bash native.sh
           gradle testDebugUnitTest assembleDebug assembleDebugAndroidTest assembleRelease
       - uses: actions/upload-artifact@v4
