@@ -7,3 +7,7 @@ target/
 *.apk
 local.properties
 app/src/main/jniLibs/
+*.p12
+*.pem
+*.pk8
+*.key
