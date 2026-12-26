@@ -30,6 +30,7 @@ fun clock(ms:Long)="%d:%02d".format(ms/60000,ms/1000%60)
 fun share(c:Context,v:Video){
  c.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,v.url),null))
 }
+@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 @Composable fun Player(m:Studio,mod:Modifier,clip:Boolean=false){
  val p=m.player
  var control by remember{mutableStateOf<PlayerView?>(null)}

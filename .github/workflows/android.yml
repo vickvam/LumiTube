@@ -2,7 +2,7 @@ name: Android
 on:
   push:
     branches: [main]
-    paths: ['app/**', 'rust-core/**', '*.gradle', 'gradle.properties', 'native.sh', '.github/workflows/**']
+    paths: ['app/**', 'rust-core/**', '*.gradle', 'gradle.properties', 'native.sh', '.github/workflows/android.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -32,7 +32,22 @@ jobs:
         with:
           name: android
           path: app/build/outputs/apk/
-      - run: gradle assembleRelease
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.11.1
+      - run: |
+          rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'ndk;28.2.13676358'
+          bash native.sh
+          gradle assembleRelease
       - uses: actions/upload-artifact@v4
         with:
           name: unsigned
@@ -69,6 +84,7 @@ jobs:
             adb shell am force-stop id.lumitube
             adb shell am instrument -w id.lumitube.test/androidx.test.runner.AndroidJUnitRunner | tee results
             adb logcat -d -s LumiIndex:I > benchmark.txt
+            adb logcat -d -s AndroidRuntime:E > errors.txt
             grep -E '^OK \([1-9]' results
       - uses: actions/upload-artifact@v4
         if: always()
@@ -79,3 +95,4 @@ jobs:
             home.png
             memory.txt
             benchmark.txt
+            errors.txt

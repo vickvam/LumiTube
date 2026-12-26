@@ -64,7 +64,7 @@ val wave @Composable get()=Brush.horizontalGradient(if(MaterialTheme.colorScheme
  val perf=profile(prefs[lightKey]?:false)
  val theme=prefs[themeKey]?:0
  val dark=theme>=2||theme==0&&isSystemInDarkTheme()
- val c=LocalContext.current as MainActivity
+ val c=checkNotNull(LocalActivity.current)
  val loader=remember(perf){ImageLoader.Builder(c.applicationContext).memoryCache{MemoryCache.Builder(c.applicationContext).maxSizeBytes(perf.imageMb*1024*1024).build()}.build()}
  DisposableEffect(loader){onDispose{loader.shutdown()}}
  val immersive=m.full||m.pip

@@ -10,6 +10,8 @@ import kotlin.system.measureNanoTime
 class AppTest{
  @get:Rule val ui=createAndroidComposeRule<MainActivity>()
  @Test fun modes(){
+  ui.runOnIdle{ui.activity.model.set(lightKey,false)}
+  ui.waitUntil(10000){ui.activity.model.prefs.value[lightKey]==false}
   ui.onNodeWithContentDescription("Pengaturan").performClick()
   ui.onNodeWithText("Mode Ringan").assertIsDisplayed()
   ui.onAllNodes(isToggleable())[0].performClick()
@@ -46,10 +48,12 @@ class AppTest{
   assertTrue(at>0)
   ui.activityRule.scenario.onActivity{it.onBackPressedDispatcher.onBackPressed()}
   ui.waitUntil(5000){m.mini}
+  ui.runOnIdle{ui.activity.model.set(lightKey,false)}
+  ui.waitUntil(10000){ui.activity.model.prefs.value[lightKey]==false}
   ui.onNodeWithContentDescription("Pengaturan").performClick()
   ui.onAllNodes(isToggleable())[0].performClick()
   ui.waitUntil(10000){m.prefs.value[lightKey]==true}
-  ui.onNodeWithText(v.title).performClick()
+  ui.onAllNodesWithText(v.title)[0].performClick()
   ui.runOnIdle{
    assertFalse(m.mini)
    assertSame(p,m.player)
