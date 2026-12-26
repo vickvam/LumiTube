@@ -13,3 +13,11 @@ Pemutar video Android 8+ untuk tamu, aplikasi **id.lumitube**, versionCode 1. UI
 - [QA](TEST_RESULTS.md) mencakup tes host, emulator dan jaringan nyata. [Performa](PERFORMANCE.md) mencatat sampel RAM dan mikrobenchmark. Belum ada angka perbandingan RAM dua mode, pengujian fisik atau pembaruan lintas versi.
 - Baca [kendala](KNOWN_ISSUES.md), [roadmap](ROADMAP.md) dan [spesifikasi kerja](MASTER_SPEC.md). Spesifikasi menata ulang 40 bagian dalam bentuk ringkasan. Periksa kode dan hasil CI sebelum memulai tahap baru.
 - Prioritas berikutnya adalah uji update dengan versi kedua dan sertifikat yang sama, migrasi Room, filter dan histori pencarian, lalu evaluasi pemutar YouTube resmi. Jangan mengganti kunci penandatanganan saat berganti sesi. Apabila akses penandatanganan tidak ada, selesaikan pengujian debug dan pulihkan akses sebelum rilis.
+
+## Bukti dan tindak lanjut
+
+SHA-256 APK universal yang diunduh ulang dari GitHub adalah `ebff90c4d2cd22a7a0dff25fcd44fdba3aa908c953a5aa9b018d666a2a0f306b`. Cocok dengan manifest, digest API GitHub dan paket lokal. Informasi penandatanganan publik terdapat di AGENTS.md. Kunci privat berada di luar repositori. Belum ada cadangan resmi di GitHub Secrets.
+
+Pengujian lint lokal mencatat 0 error dan 16 peringatan. Pada emulator Android 15 RAM 2 GB, PSS APK rilis sesaat setelah membuka Beranda adalah 49,8 MiB. Pengujian beban jangka panjang belum dilakukan.
+
+[Uji APK publik Android 14](https://github.com/vickvam/LumiTube/actions/runs/51965702992) berhasil. Switch awal OFF dan perubahan tetap tersimpan setelah force-stop. GitHub merespons pemeriksaan versi terkini. Lihat [bukti layar](TEST_RESULTS.md). Hasil matriks adalah 21/170 penuh (12,4%), 3 sebagian, 141 belum diuji dan 5 tidak didukung.
