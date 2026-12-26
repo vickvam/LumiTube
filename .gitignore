@@ -11,3 +11,7 @@ app/src/main/jniLibs/
 *.pem
 *.pk8
 *.key
+
+dist/
+aligned.zip
+filtered.zip

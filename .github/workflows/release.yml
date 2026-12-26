@@ -1,0 +1,66 @@
+name: Verified prerelease
+on:
+  push:
+    branches: [main]
+    paths: ['release/v0.1.0.json']
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Verify source and test gates
+        run: |
+          set -eu
+          run=$(jq -er '.run|numbers' release/v0.1.0.json)
+          commit=$(jq -er .commit release/v0.1.0.json)
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" | jq -e --arg sha "$commit" '.head_sha==$sha and .conclusion=="success" and .head_branch=="main" and .path==".github/workflows/android.yml"'
+          gh run download "$run" -n unsigned -D input
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'build-tools;35.0.0'
+          python tools/package.py input/app-release-unsigned.apk release/v0.1.0.json
+          cd dist
+          sha256sum -c SHA256SUMS.txt
+          cd ..
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          ram-size: 2048M
+          disable-animations: true
+          script: |
+            adb install dist/LumiTube-v0.1.0-universal.apk
+            adb shell am start -W id.lumitube/.MainActivity
+            sleep 9
+            adb shell pidof id.lumitube
+            adb exec-out screencap -p > release.png
+            adb shell dumpsys meminfo id.lumitube > release-memory.txt
+            adb shell am start -W id.lumitube/.MainActivity
+            adb shell pidof id.lumitube
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-check
+          path: |
+            release.png
+            release-memory.txt
+      - name: Publish and download for verification
+        run: |
+          commit=$(jq -er .commit release/v0.1.0.json)
+          gh release create v0.1.0 dist/* --prerelease --target "$commit" --title "LumiTube 0.1.0 · Liquid Blue" --notes-file CHANGELOG.md
+          gh release download v0.1.0 --dir verify
+          cd verify
+          sha256sum -c ../dist/SHA256SUMS.txt
